@@ -91,10 +91,34 @@
       flex-direction: column;
       gap: 12px;
     }
+    .name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .display-name {
       font-size: 20px;
       font-weight: 700;
       line-height: 1.2;
+    }
+    .clan-tag {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background: #2b2d31;
+      border: 1px solid #383a40;
+      color: #f2f3f5;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      line-height: 1;
+    }
+    .clan-tag img {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
     }
     .username {
       font-size: 14px;
@@ -218,7 +242,13 @@
 
       <div class="inner-box">
         <div>
-          <div id="display-name" class="display-name">Loading...</div>
+          <div class="name-row">
+            <div id="display-name" class="display-name">Loading...</div>
+            <div id="clan-tag" class="clan-tag">
+              <img id="clan-badge" src="" alt="" />
+              <span id="clan-text"></span>
+            </div>
+          </div>
           <div id="username" class="username">@...</div>
           <div id="custom-status" class="custom-status"></div>
         </div>
@@ -246,7 +276,7 @@
 
   <script>
     const DISCORD_ID = "718747405616414811";
-    const FALLBACK_BIO = "act broke to stay rich";
+    const FALLBACK_BIO = "CS / Engineering • Building things & breaking games";
 
     let latestActivities = [];
 
@@ -340,24 +370,46 @@
         const data = json.data;
         const user = data.discord_user;
 
+        // Display Name & Username
         document.getElementById("display-name").textContent = user.global_name || user.username;
         document.getElementById("username").textContent = "@" + user.username;
 
+        // Clan / Server Tag (primary_guild)
+        const clanEl = document.getElementById("clan-tag");
+        const clanBadgeEl = document.getElementById("clan-badge");
+        const clanTextEl = document.getElementById("clan-text");
+        if (user.primary_guild && user.primary_guild.identity_enabled && user.primary_guild.tag) {
+          clanTextEl.textContent = user.primary_guild.tag;
+          if (user.primary_guild.badge && user.primary_guild.identity_guild_id) {
+            clanBadgeEl.src = "https://cdn.discordapp.com/clan-badges/" + user.primary_guild.identity_guild_id + "/" + user.primary_guild.badge + ".png?size=32";
+            clanBadgeEl.style.display = "inline-block";
+          } else {
+            clanBadgeEl.style.display = "none";
+          }
+          clanEl.style.display = "inline-flex";
+        } else {
+          clanEl.style.display = "none";
+        }
+
+        // Avatar
         if (user.avatar) {
           const ext = user.avatar.startsWith("a_") ? "gif" : "png";
           document.getElementById("avatar").src = "https://cdn.discordapp.com/avatars/" + user.id + "/" + user.avatar + "." + ext + "?size=256";
         }
 
+        // Status Dot & Label
         document.getElementById("status-dot").className = "status-dot " + data.discord_status;
         const statusNames = { online: "Online", idle: "Idle", dnd: "Do Not Disturb", offline: "Offline" };
         document.getElementById("status-label").textContent = statusNames[data.discord_status] || "Offline";
 
+        // Platforms
         const activePlatforms = [];
         if (data.active_on_discord_desktop) activePlatforms.push("Desktop");
         if (data.active_on_discord_mobile) activePlatforms.push("Mobile");
         if (data.active_on_discord_web) activePlatforms.push("Web");
         document.getElementById("platforms").innerHTML = activePlatforms.map(p => '<span class="badge">' + p + '</span>').join("");
 
+        // Custom Status
         const custom = data.activities.find(a => a.type === 4);
         const customEl = document.getElementById("custom-status");
         if (custom && (custom.state || custom.emoji)) {
@@ -376,6 +428,7 @@
           customEl.style.display = "none";
         }
 
+        // Bio
         const bioContent = (data.kv && data.kv.bio) ? data.kv.bio : FALLBACK_BIO;
         const bioSection = document.getElementById("bio-section");
         if (bioContent.trim()) {
@@ -385,6 +438,7 @@
           bioSection.style.display = "none";
         }
 
+        // Rich Presence Activities
         latestActivities = data.activities || [];
         renderActivities();
 
