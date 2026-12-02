@@ -278,7 +278,7 @@
     .guide-thumb {
       width: 116px;
       height: 116px;
-      background: #1b2838;
+      background: #000000;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -470,7 +470,7 @@
           </div>
           <div class="badges-row">
             <a class="mini-badge" href="https://steamcommunity.com/id/d3ws/badges/" target="_blank" rel="noopener noreferrer">
-              <img id="badge-img-1" src="https://community.akamai.steamstatic.com/public/images/badges/01_community/community03_54.png" alt="" />
+              <img id="badge-img-1" src="" alt="" />
             </a>
             <a class="mini-badge" href="https://steamcommunity.com/id/d3ws/badges/" target="_blank" rel="noopener noreferrer">
               <img id="badge-img-2" src="" alt="" />
@@ -479,7 +479,7 @@
               <img id="badge-img-3" src="" alt="" />
             </a>
             <a class="mini-badge" href="https://steamcommunity.com/id/d3ws/badges/" target="_blank" rel="noopener noreferrer">
-              <img id="badge-img-4" src="https://community.akamai.steamstatic.com/public/images/badges/02_years/steamyears10_54.png" alt="" />
+              <img id="badge-img-4" src="" alt="" />
             </a>
           </div>
         </div>
@@ -511,29 +511,25 @@
   </div>
 
   <script>
-    // Optional: Paste exact image URLs copied from your Steam profile here for instant 0ms loading
     const STEAM_IMAGES = {
-      item1: "",
-      item2: "",
-      guide: "",
-      badge1: "https://community.akamai.steamstatic.com/public/images/badges/01_community/community03_54.png",
-      badge2: "",
-      badge3: "",
-      badge4: "https://community.akamai.steamstatic.com/public/images/badges/02_years/steamyears10_54.png"
+      item1: "https://community.fastly.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEIUwUQRxrjqgdQhsH2COCzBOESnN97tJRQ2jA7wFYsZuLmZjQwJwKUB_kNWqFppVzpCyVn6cNnDY_norgALRKv6tUkDF2o4Q/96fx96f",
+      item2: "https://community.fastly.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEIUxQZUhz3tgdIncbnBM2ACfIHnpQxs5EEi285xgV-bObsZmYwd1yUUaZYWPRj9lq1DXM0sMIzUISy9OsFZ0yx41dhz7pB/96fx96f",
+      guide: "https://images.steamusercontent.com/ugc/14010907372039822471/ECE79B263D5B1F416B0C3F6B6E74F3714F751EA0/?imw=160&imh=160&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true",
+      badge1: "https://community.fastly.steamstatic.com/public/images/badges/01_community/community03_80.png",
+      badge2: "https://community.fastly.steamstatic.com/public/images/badges/71_steamawardnominations/level_02.png",
+      badge3: "https://shared.fastly.steamstatic.com/community_assets/images/items/4844660/d3d23c092d111f8187a9815eb75fb34b6cca9430.png",
+      badge4: "https://community.fastly.steamstatic.com/public/images/badges/13_gamecollector/10_80.png?v=4"
     };
 
-    function applyImages(imgs) {
-      if (imgs.item1) document.getElementById("item-img-1").src = imgs.item1;
-      if (imgs.item2) document.getElementById("item-img-2").src = imgs.item2;
-      if (imgs.guide) document.getElementById("guide-img").src = imgs.guide;
-      if (imgs.badge1) document.getElementById("badge-img-1").src = imgs.badge1;
-      if (imgs.badge2) document.getElementById("badge-img-2").src = imgs.badge2;
-      if (imgs.badge3) document.getElementById("badge-img-3").src = imgs.badge3;
-      if (imgs.badge4) document.getElementById("badge-img-4").src = imgs.badge4;
-    }
-    applyImages(STEAM_IMAGES);
+    document.getElementById("item-img-1").src = STEAM_IMAGES.item1;
+    document.getElementById("item-img-2").src = STEAM_IMAGES.item2;
+    document.getElementById("guide-img").src = STEAM_IMAGES.guide;
+    document.getElementById("badge-img-1").src = STEAM_IMAGES.badge1;
+    document.getElementById("badge-img-2").src = STEAM_IMAGES.badge2;
+    document.getElementById("badge-img-3").src = STEAM_IMAGES.badge3;
+    document.getElementById("badge-img-4").src = STEAM_IMAGES.badge4;
 
-    // 1. Live Avatar + Name via CORS-enabled playerdb.co
+    // Live Avatar + Display Name sync via CORS-enabled playerdb.co
     fetch("https://playerdb.co/api/player/steam/d3ws")
       .then(r => r.ok ? r.json() : null)
       .then(json => {
@@ -544,46 +540,6 @@
         }
       })
       .catch(() => {});
-
-    // 2. Live Scrape of steamcommunity.com/id/d3ws for real Showcase, Guide & Badge images
-    async function fetchSteamProfileHtml() {
-      const target = "https://steamcommunity.com/id/d3ws";
-      const proxies = [
-        "https://api.allorigins.win/raw?url=" + encodeURIComponent(target),
-        "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(target),
-        "https://corsproxy.io/?" + encodeURIComponent(target)
-      ];
-
-      for (const url of proxies) {
-        try {
-          const res = await fetch(url);
-          if (!res.ok) continue;
-          const html = await res.text();
-          if (!html.includes("profile_customization")) continue;
-
-          const doc = new DOMParser().parseFromString(html, "text/html");
-
-          // Extract real Item Showcase thumbnails
-          const showcaseImgs = doc.querySelectorAll(".item_showcase .showcase_item_detail_icon img, .showcase_slot img");
-          if (showcaseImgs[0]?.src) document.getElementById("item-img-1").src = showcaseImgs[0].src;
-          if (showcaseImgs[1]?.src) document.getElementById("item-img-2").src = showcaseImgs[1].src;
-
-          // Extract real Favorite Guide image
-          const guideImg = doc.querySelector(".favoriteguide_showcase img, .workshop_item_showcase img");
-          if (guideImg?.src) document.getElementById("guide-img").src = guideImg.src;
-
-          // Extract real 4 Sidebar Badge icons
-          const badgeImgs = doc.querySelectorAll(".profile_badges .badge_icon");
-          badgeImgs.forEach((img, idx) => {
-            const el = document.getElementById("badge-img-" + (idx + 1));
-            if (el && img.src) el.src = img.src;
-          });
-          break;
-        } catch (e) {}
-      }
-    }
-
-    fetchSteamProfileHtml();
   </script>
 </body>
 </html>
