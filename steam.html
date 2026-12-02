@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>d3ws — Steam</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="stack">
+    <nav class="nav-bar">
+      <a href="index.html" class="nav-link">Discord</a>
+      <a href="steam.html" class="nav-link active">Steam</a>
+    </nav>
+
+    <div id="steam-card" class="steam-card">
+      <div class="steam-header">
+        <img id="steam-avatar" class="steam-avatar" src="https://avatars.akamai.steamstatic.com/fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb_full.jpg" alt="Steam Avatar" />
+        <div class="steam-info">
+          <div class="steam-label">Steam Profile</div>
+          <div id="steam-name" class="steam-name">Loading...</div>
+          <div id="steam-state" class="steam-state">Fetching status...</div>
+        </div>
+      </div>
+
+      <div id="steam-bio-box" class="inner-box" style="margin-top: 16px; display: none;">
+        <div>
+          <div class="section-title">Summary</div>
+          <div id="steam-summary" class="bio-text"></div>
+        </div>
+      </div>
+
+      <a id="steam-link" class="steam-btn" href="https://steamcommunity.com/id/d3ws" target="_blank" rel="noopener noreferrer">
+        Open Steam Profile
+      </a>
+
+      <div class="footer-sync">
+        <span id="steam-sync-status">Connecting to Steam...</span>
+        <span id="steam-updated">Updates every 15s</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STEAM_ID = "d3ws";
+    const PROFILE_URL = "https://steamcommunity.com/id/" + STEAM_ID;
+
+    async function fetchSteamProfile() {
+      const cardEl = document.getElementById("steam-card");
+      document.getElementById("steam-link").href = PROFILE_URL;
+
+      try {
+        const xmlUrl = PROFILE_URL + "/?xml=1&_=" + Date.now();
+        let xmlText = "";
+
+        try {
+          const res = await fetch("https://api.allorigins.win/get?url=" + encodeURIComponent(xmlUrl));
+          if (res.ok) {
+            const json = await res.json();
+            if (json.contents) xmlText = json.contents;
+          }
+        } catch (e) {}
+
+        if (!xmlText) {
+          const res2 = await fetch("https://corsproxy.io/?" + encodeURIComponent(xmlUrl));
+          if (!res2.ok) throw new Error("Proxy unavailable");
+          xmlText = await res2.text();
+        }
+
+        const xml = new DOMParser().parseFromString(xmlText, "text/xml");
+        const errorNode = xml.querySelector("error");
+        if (errorNode) {
+          document.getElementById("steam-name").textContent = "Profile Not Found";
+          document.getElementById("steam-state").textContent = errorNode.textContent;
+          return;
+        }
+
+        const name = xml.querySelector("steamID")?.textContent || STEAM_ID;
+        const avatar = xml.querySelector("avatarFull")?.textContent;
+        const onlineState = xml.querySelector("onlineState")?.textContent || "offline";
+        const stateMessage = xml.querySelector("stateMessage")?.textContent || "Offline";
+        const inGameName = xml.querySelector("inGameInfo > gameName")?.textContent;
+        const summary = xml.querySelector("summary")?.textContent?.trim();
+
+        document.getElementById("steam-name").textContent = name;
+        if (avatar) document.getElementById("steam-avatar").src = avatar;
+
+        cardEl.classList.remove("steam-online", "steam-ingame");
+        if (onlineState === "in-game") {
+          cardEl.classList.add("steam-ingame");
+          document.getElementById("steam-state").textContent = inGameName ? "In-Game: " + inGameName : stateMessage.replace(/<[^>]*>/g, " ");
+        } else if (onlineState === "online") {
+          cardEl.classList.add("steam-online");
+          document.getElementById("steam-state").textContent = "Online";
+        } else {
+          document.getElementById("steam-state").textContent = stateMessage.replace(/<[^>]*>/g, " ");
+        }
+
+        const bioBox = document.getElementById("steam-bio-box");
+        if (summary && summary !== "No information given.") {
+          const cleanSummary = summary.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "");
+          document.getElementById("steam-summary").textContent = cleanSummary;
+          bioBox.style.display = "flex";
+        } else {
+          bioBox.style.display = "none";
+        }
+
+        const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        document.getElementById("steam-sync-status").textContent = "Connected";
+        document.getElementById("steam-updated").textContent = "Synced " + nowTime;
+      } catch (err) {
+        document.getElementById("steam-name").textContent = STEAM_ID;
+        document.getElementById("steam-state").textContent = "Unable to fetch live status";
+        document.getElementById("steam-sync-status").textContent = "Proxy blocked or offline";
+      }
+    }
+
+    fetchSteamProfile();
+    setInterval(fetchSteamProfile, 15000);
+  </script>
+</body>
+</html>
