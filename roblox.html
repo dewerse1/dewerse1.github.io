@@ -11,12 +11,12 @@
       background: #111214;
       color: #f2f3f5;
       display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  min-height: 100vh;
-  margin: 0;
-  padding: 24px 16px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px 16px;
     }
     .stack {
       display: flex;
@@ -68,15 +68,34 @@
       gap: 18px;
       flex-wrap: wrap;
     }
-    .rbx-headshot {
+    .headshot-wrap {
+      position: relative;
       width: 96px;
       height: 96px;
+      flex-shrink: 0;
+    }
+    .rbx-headshot {
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
       background: #232529;
       border: 3px solid #393b3d;
       object-fit: cover;
-      flex-shrink: 0;
     }
+    .presence-dot {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 4px solid #191b1f;
+      background: #6d6f78;
+    }
+    .presence-online { background: #00a2ff; }
+    .presence-ingame { background: #00b06f; }
+    .presence-studio { background: #f68802; }
+
     .rbx-title-col {
       flex: 1;
       min-width: 200px;
@@ -92,15 +111,18 @@
       font-weight: 800;
       color: #ffffff;
     }
-    .verified-badge {
-      display: none;
-      background: #0066ff;
-      color: #ffffff;
-      font-size: 11px;
+    .status-pill {
+      font-size: 12px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 3px 9px;
       border-radius: 999px;
+      background: #232529;
+      color: #8b949e;
     }
+    .status-pill.online { background: rgba(0, 162, 255, 0.16); color: #38b6ff; }
+    .status-pill.ingame { background: rgba(0, 176, 111, 0.18); color: #00d285; }
+    .status-pill.studio { background: rgba(246, 136, 2, 0.18); color: #ffa02e; }
+
     .rbx-username {
       font-size: 14px;
       color: #8b949e;
@@ -138,6 +160,59 @@
     .rbx-btn:hover {
       opacity: 0.88;
     }
+
+    /* Currently Playing Banner */
+    .playing-card {
+      background: linear-gradient(135deg, rgba(0, 176, 111, 0.14) 0%, #191b1f 100%);
+      border: 1px solid rgba(0, 176, 111, 0.45);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .playing-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .game-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      background: #232529;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .playing-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #00d285;
+      margin-bottom: 3px;
+    }
+    .playing-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .join-btn {
+      background: #00b06f;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+    .join-btn:hover {
+      background: #00c97e;
+    }
+
     .rbx-overview-grid {
       display: grid;
       grid-template-columns: 220px 1fr;
@@ -255,11 +330,14 @@
     <!-- Header Card -->
     <div class="rbx-card">
       <div class="rbx-header">
-        <img id="rbx-headshot" class="rbx-headshot" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
+        <div class="headshot-wrap">
+          <img id="rbx-headshot" class="rbx-headshot" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
+          <span id="presence-dot" class="presence-dot" title="Offline"></span>
+        </div>
         <div class="rbx-title-col">
           <div class="rbx-name-row">
             <div id="rbx-display-name" class="rbx-display-name">dewerse</div>
-            <span id="rbx-verified" class="verified-badge">✓ Verified</span>
+            <span id="presence-pill" class="status-pill">Offline</span>
           </div>
           <div id="rbx-username" class="rbx-username">@ddewerse</div>
 
@@ -282,6 +360,20 @@
           View Profile
         </a>
       </div>
+    </div>
+
+    <!-- Currently Playing Card (Shows when in-game & joinable / detected) -->
+    <div id="playing-card" class="playing-card">
+      <div class="playing-left">
+        <img id="playing-thumb" class="game-thumb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
+        <div>
+          <div id="playing-label" class="playing-label">Currently Playing</div>
+          <div id="playing-title" class="playing-title">Roblox Experience</div>
+        </div>
+      </div>
+      <a id="join-btn" class="join-btn" href="https://www.roblox.com/users/576865735/profile" target="_blank" rel="noopener noreferrer">
+        Join
+      </a>
     </div>
 
     <!-- Avatar & About Card -->
@@ -308,7 +400,7 @@
     </div>
 
     <!-- Roblox Badges -->
-    <div class="rbx-card">
+    <div id="badges-card" class="rbx-card">
       <div class="section-title">Roblox Badges</div>
       <div id="rbx-badges" class="items-grid">
         <div class="mini-sub">Syncing badges...</div>
@@ -318,7 +410,8 @@
 
   <script>
     const ROBLOX_USER_ID = "576865735";
-    const CACHE_KEY = "rbx_profile_cache_v1";
+    const DISCORD_ID = "718747405616414811";
+    const CACHE_KEY = "rbx_profile_cache_v2";
 
     const BADGE_ICONS = {
       "Veteran": `<svg class="badge-img" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#2b4c7e" stroke="#6fa3ef" stroke-width="3"/><polygon points="32,12 38,25 52,27 42,37 44,51 32,44 20,51 22,37 12,27 26,25" fill="#ffd54f"/></svg>`,
@@ -346,8 +439,10 @@
     }
 
     function renderBadges(list) {
+      const badgesCard = document.getElementById("badges-card");
       const badgesEl = document.getElementById("rbx-badges");
       if (Array.isArray(list) && list.length > 0) {
+        badgesCard.style.display = "block";
         badgesEl.innerHTML = list.map(b =>
           '<div class="mini-card">'
           + getBadgeSvg(b.name)
@@ -358,11 +453,11 @@
           + '</div>'
         ).join("");
       } else {
-        badgesEl.innerHTML = '<div class="mini-sub">No Roblox badges found</div>';
+        badgesCard.style.display = "none";
       }
     }
 
-    // 1. Restore cached profile immediately (0ms)
+    // Restore cache immediately
     let cache = {};
     try {
       cache = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
@@ -382,7 +477,6 @@
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (e) {}
     }
 
-    // Fast single-proxy fetch with 2.2s timeout + single fallback
     async function fastRbxGet(subdomain, path) {
       const roproxyUrl = "https://" + subdomain + ".roproxy.com" + path;
       const controller = new AbortController();
@@ -397,19 +491,126 @@
       } catch (e) {
         clearTimeout(timer);
       }
-
       const fallbackUrl = "https://api.allorigins.win/raw?url=" + encodeURIComponent("https://" + subdomain + ".roblox.com" + path);
       const res2 = await fetch(fallbackUrl);
       if (!res2.ok) throw new Error("Failed");
       return await res2.json();
     }
 
-    // 2. Fire each endpoint independently and update DOM immediately on arrival
+    // Live Roblox Presence + Discord Rich Presence Fallback for Current Game
+    async function updateRobloxPresence() {
+      let presenceType = 0;
+      let placeId = null;
+      let gameName = null;
+      let gameIcon = null;
+
+      // 1. Check Roblox Presence API via roproxy
+      try {
+        const res = await fetch("https://presence.roproxy.com/v1/presence/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userIds: [Number(ROBLOX_USER_ID)] })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          const p = json?.userPresences?.[0];
+          if (p) {
+            presenceType = p.userPresenceType || 0;
+            placeId = p.rootPlaceId || p.placeId || null;
+            if (p.lastLocation && p.lastLocation !== "Website") {
+              gameName = p.lastLocation;
+            }
+          }
+        }
+      } catch (e) {}
+
+      // 2. Check Lanyard Discord Rich Presence if Roblox is running with RPC enabled
+      try {
+        const lRes = await fetch("https://api.lanyard.rest/v1/users/" + DISCORD_ID);
+        if (lRes.ok) {
+          const lJson = await lRes.json();
+          const rbxAct = (lJson?.data?.activities || []).find(a =>
+            a.name && a.name.toLowerCase().includes("roblox")
+          );
+          if (rbxAct) {
+            if (presenceType === 0) presenceType = 2;
+            if (!gameName && rbxAct.details) {
+              gameName = rbxAct.details.replace(/^Playing\s+/i, "");
+            }
+            if (rbxAct.assets?.large_image) {
+              const asset = rbxAct.assets.large_image;
+              if (asset.startsWith("mp:external/")) {
+                const idx = asset.indexOf("/https/");
+                if (idx !== -1) gameIcon = "https://" + asset.slice(idx + 7);
+              } else if (rbxAct.application_id) {
+                gameIcon = "https://cdn.discordapp.com/app-assets/" + rbxAct.application_id + "/" + asset + ".png";
+              }
+            }
+          }
+        }
+      } catch (e) {}
+
+      // Update Status Dot & Pill
+      const dotEl = document.getElementById("presence-dot");
+      const pillEl = document.getElementById("presence-pill");
+      dotEl.className = "presence-dot";
+      pillEl.className = "status-pill";
+
+      if (presenceType === 2) {
+        dotEl.classList.add("presence-ingame");
+        pillEl.classList.add("ingame");
+        pillEl.textContent = "In-Game";
+      } else if (presenceType === 3) {
+        dotEl.classList.add("presence-studio");
+        pillEl.classList.add("studio");
+        pillEl.textContent = "In Studio";
+      } else if (presenceType === 1) {
+        dotEl.classList.add("presence-online");
+        pillEl.classList.add("online");
+        pillEl.textContent = "Online";
+      } else {
+        pillEl.textContent = "Offline";
+      }
+
+      // Show "Currently Playing" + Join button if in-game and game/join info is exposed
+      const playingCard = document.getElementById("playing-card");
+      if (presenceType === 2 && (placeId || gameName)) {
+        playingCard.style.display = "flex";
+        document.getElementById("playing-title").textContent = gameName || "Roblox Experience";
+
+        const joinBtn = document.getElementById("join-btn");
+        if (placeId) {
+          joinBtn.href = "https://www.roblox.com/games/start?placeId=" + placeId + "&launchData=" + ROBLOX_USER_ID;
+          joinBtn.textContent = "Join";
+
+          if (!gameIcon) {
+            fastRbxGet("thumbnails", "/v1/places/gameicons?placeIds=" + placeId + "&returnPolicy=PlaceHolder&size=150x150&format=Png&isCircular=false")
+              .then(t => {
+                const imgUrl = t?.data?.[0]?.imageUrl;
+                if (imgUrl) document.getElementById("playing-thumb").src = imgUrl;
+              }).catch(() => {});
+          }
+        } else {
+          joinBtn.href = "https://www.roblox.com/users/" + ROBLOX_USER_ID + "/profile";
+          joinBtn.textContent = "Join via Profile";
+        }
+
+        if (gameIcon) {
+          document.getElementById("playing-thumb").src = gameIcon;
+        }
+      } else {
+        playingCard.style.display = "none";
+      }
+    }
+
+    updateRobloxPresence();
+    setInterval(updateRobloxPresence, 15000);
+
+    // Fetch Profile Info, Avatars, Stats, Badges
     fastRbxGet("users", "/v1/users/" + ROBLOX_USER_ID).then(u => {
       const displayName = u.displayName || u.name;
       document.getElementById("rbx-display-name").textContent = displayName;
       document.getElementById("rbx-username").textContent = "@" + u.name;
-      if (u.hasVerifiedBadge) document.getElementById("rbx-verified").style.display = "inline-block";
       const bio = u.description && u.description.trim() ? u.description : "No description provided.";
       document.getElementById("rbx-bio").textContent = bio;
       saveCache({ displayName, username: u.name, bio });
