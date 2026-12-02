@@ -68,7 +68,6 @@
     .idle { background: #f0b232; }
     .dnd { background: #f23f43; }
     .offline { background: #80848e; }
-
     .platforms {
       display: flex;
       gap: 6px;
@@ -84,7 +83,6 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
-
     .inner-box {
       background: #1e1f22;
       border-radius: 12px;
@@ -109,7 +107,7 @@
       display: none;
       align-items: center;
       gap: 6px;
-      padding-top: 2px;
+      padding-top: 4px;
     }
     .custom-status img {
       width: 18px;
@@ -135,8 +133,6 @@
       color: #dbdee1;
       white-space: pre-line;
     }
-
-    /* Rich Presence Activity Cards */
     .activities-list {
       display: flex;
       flex-direction: column;
@@ -144,4 +140,185 @@
     }
     .activity-item {
       display: flex;
-      align
+      align-items: center;
+      gap: 12px;
+    }
+    .assets-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+    }
+    .large-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #2b2d31;
+    }
+    .small-img {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 3px solid #1e1f22;
+      object-fit: cover;
+      background: #2b2d31;
+    }
+    .activity-info {
+      overflow: hidden;
+      flex: 1;
+    }
+    .activity-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f2f3f5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .activity-line {
+      font-size: 13px;
+      color: #b5bac1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .activity-time {
+      font-size: 12px;
+      color: #23a55a;
+      font-variant-numeric: tabular-nums;
+      margin-top: 3px;
+      font-weight: 500;
+    }
+    .footer-sync {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #6d6f78;
+      margin-top: 10px;
+      padding: 0 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="profile-card">
+    <div class="banner"></div>
+    <div class="card-body">
+      <div class="avatar-row">
+        <div class="avatar-wrap">
+          <img id="avatar" class="avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar" />
+          <span id="status-dot" class="status-dot"></span>
+        </div>
+        <div id="platforms" class="platforms"></div>
+      </div>
+
+      <div class="inner-box">
+        <div>
+          <div id="display-name" class="display-name">Loading...</div>
+          <div id="username" class="username">@...</div>
+          <div id="custom-status" class="custom-status"></div>
+        </div>
+
+        <hr class="divider" />
+
+        <div id="bio-section">
+          <div class="section-title">About Me</div>
+          <div id="bio-text" class="bio-text"></div>
+        </div>
+
+        <div id="activities-section" style="display: none;">
+          <hr class="divider" style="margin-bottom: 12px;" />
+          <div class="section-title">Activity</div>
+          <div id="activities-list" class="activities-list"></div>
+        </div>
+      </div>
+
+      <div class="footer-sync">
+        <span id="status-label">Connecting to Lanyard...</span>
+        <span id="last-updated">Updates every 5s</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DISCORD_ID = "718747405616414811";
+    const FALLBACK_BIO = "CS / Engineering • Building things & breaking games";
+
+    let latestActivities = [];
+
+    function resolveAssetUrl(appId, asset) {
+      if (!asset) return null;
+      if (asset.startsWith("mp:external/")) {
+        const idx = asset.indexOf("/https/");
+        if (idx !== -1) return "https://" + asset.slice(idx + 7);
+        const idxHttp = asset.indexOf("/http/");
+        if (idxHttp !== -1) return "http://" + asset.slice(idxHttp + 6);
+      }
+      if (asset.startsWith("spotify:")) {
+        return "https://i.scdn.co/image/" + asset.replace("spotify:", "");
+      }
+      return "https://cdn.discordapp.com/app-assets/" + appId + "/" + asset + ".png?size=256";
+    }
+
+    function msToClock(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const pad = n => String(n).padStart(2, "0");
+      return hrs > 0 ? hrs + ":" + pad(mins) + ":" + pad(secs) : pad(mins) + ":" + pad(secs);
+    }
+
+    function formatTimer(timestamps) {
+      if (!timestamps) return "";
+      const now = Date.now();
+      if (timestamps.end && timestamps.start) {
+        const total = Math.max(0, timestamps.end - timestamps.start);
+        const elapsed = Math.min(total, Math.max(0, now - timestamps.start));
+        return msToClock(elapsed) + " / " + msToClock(total);
+      }
+      if (timestamps.start) {
+        const elapsed = Math.max(0, now - timestamps.start);
+        return msToClock(elapsed) + " elapsed";
+      }
+      return "";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderActivities() {
+      const container = document.getElementById("activities-list");
+      const section = document.getElementById("activities-section");
+      const rpcActivities = latestActivities.filter(a => a.type !== 4);
+
+      if (rpcActivities.length === 0) {
+        section.style.display = "none";
+        container.innerHTML = "";
+        return;
+      }
+
+      section.style.display = "block";
+      container.innerHTML = rpcActivities.map(act => {
+        const largeUrl = resolveAssetUrl(act.application_id, act.assets && act.assets.large_image)
+          || "https://cdn.discordapp.com/embed/avatars/0.png";
+        const smallUrl = resolveAssetUrl(act.application_id, act.assets && act.assets.small_image);
+        const timerText = formatTimer(act.timestamps);
+        const typePrefix = act.type === 2 ? "Listening to " : act.type === 3 ? "Watching " : "";
+
+        return '<div class="activity-item">'
+          + '<div class="assets-wrap">'
+          + '<img class="large-img" src="' + largeUrl + '" alt="" />'
+          + (smallUrl ? '<img class="small-img" src="' + smallUrl + '" alt="" />' : '')
+          + '</div>'
+          + '<div class="activity-info">'
+          + '<div class="activity-name">' + typePrefix + escapeHtml
