@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>dew — Roblox</title>
+  <title>ddewerse — Roblox</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -87,6 +87,15 @@
       font-size: 24px;
       font-weight: 800;
       color: #ffffff;
+    }
+    .verified-badge {
+      display: none;
+      background: #0066ff;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
     }
     .rbx-username {
       font-size: 14px;
@@ -191,17 +200,17 @@
     }
     .items-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
       gap: 12px;
     }
     .mini-card {
       background: #232529;
       border: 1px solid #2e3136;
       border-radius: 10px;
-      padding: 12px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       text-decoration: none;
       color: inherit;
       transition: border-color 0.15s ease;
@@ -209,17 +218,11 @@
     .mini-card:hover {
       border-color: #ffffff;
     }
-    .mini-badge-icon {
-      width: 38px;
-      height: 38px;
+    .badge-img {
+      width: 44px;
+      height: 44px;
       border-radius: 8px;
-      background: #2f3238;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 14px;
-      color: #ffffff;
+      object-fit: contain;
       flex-shrink: 0;
     }
     .mini-info {
@@ -254,29 +257,30 @@
     <!-- Header Card -->
     <div class="rbx-card">
       <div class="rbx-header">
-        <img id="rbx-headshot" class="rbx-headshot" src="" alt="" />
+        <img id="rbx-headshot" class="rbx-headshot" src="" alt="ddewerse" />
         <div class="rbx-title-col">
           <div class="rbx-name-row">
-            <div id="rbx-display-name" class="rbx-display-name">dew</div>
+            <div id="rbx-display-name" class="rbx-display-name">Loading...</div>
+            <span id="rbx-verified" class="verified-badge">✓ Verified</span>
           </div>
-          <div id="rbx-username" class="rbx-username">@dewerse</div>
+          <div id="rbx-username" class="rbx-username">@ddewerse</div>
 
           <div class="rbx-stats">
             <div class="stat-item">
-              <span id="stat-friends" class="stat-num">42</span>
+              <span id="stat-friends" class="stat-num">-</span>
               <span class="stat-label">Friends</span>
             </div>
             <div class="stat-item">
-              <span id="stat-followers" class="stat-num">15</span>
+              <span id="stat-followers" class="stat-num">-</span>
               <span class="stat-label">Followers</span>
             </div>
             <div class="stat-item">
-              <span id="stat-following" class="stat-num">12</span>
+              <span id="stat-following" class="stat-num">-</span>
               <span class="stat-label">Following</span>
             </div>
           </div>
         </div>
-        <a id="rbx-profile-link" class="rbx-btn" href="https://www.roblox.com/users/576865735/profile" target="_blank" rel="noopener noreferrer">
+        <a id="rbx-profile-link" class="rbx-btn" href="https://www.roblox.com/users/profile?username=ddewerse" target="_blank" rel="noopener noreferrer">
           View Profile
         </a>
       </div>
@@ -285,21 +289,21 @@
     <!-- Avatar & About Card -->
     <div class="rbx-overview-grid">
       <div class="avatar-stage">
-        <img id="rbx-full-avatar" class="rbx-full-avatar" src="" alt="" />
+        <img id="rbx-full-avatar" class="rbx-full-avatar" src="" alt="ddewerse avatar" />
       </div>
 
       <div class="rbx-card">
         <div class="section-title">About</div>
-        <div id="rbx-bio" class="bio-box">act broke to stay rich</div>
+        <div id="rbx-bio" class="bio-box">Fetching profile...</div>
 
         <div class="meta-grid">
           <div class="meta-pill">
             <div class="meta-pill-label">Join Date</div>
-            <div id="rbx-created" class="meta-pill-val">2018</div>
+            <div id="rbx-created" class="meta-pill-val">-</div>
           </div>
           <div class="meta-pill">
             <div class="meta-pill-label">User ID</div>
-            <div id="rbx-id" class="meta-pill-val">576865735</div>
+            <div id="rbx-id" class="meta-pill-val">-</div>
           </div>
         </div>
       </div>
@@ -308,65 +312,161 @@
     <!-- Roblox Badges -->
     <div class="rbx-card">
       <div class="section-title">Roblox Badges</div>
-      <div id="rbx-badges" class="items-grid"></div>
+      <div id="rbx-badges" class="items-grid">
+        <div class="mini-sub">Loading badges...</div>
+      </div>
     </div>
   </div>
 
   <script>
-    // Edit your static Roblox details here so the page loads in 0ms
-    const PROFILE_DATA = {
-      userId: "576865735",
-      displayName: "dew",
-      username: "dewerse",
-      bio: "act broke to stay rich",
-      joinDate: "2018",
-      friends: "42",
-      followers: "15",
-      following: "12",
-      badges: [
-        { name: "Veteran", desc: "Account 1+ year old", icon: "VET" },
-        { name: "Friendship", desc: "20+ friends on Roblox", icon: "FRD" },
-        { name: "Homestead", desc: "100+ place visits", icon: "HMS" },
-        { name: "Combat Initiation", desc: "10+ victories", icon: "CMB" }
-      ]
+    const ROBLOX_USERNAME = "ddewerse";
+    // Optional: paste your numeric ID from roblox.com/users/YOUR_ID/profile to skip username lookup
+    const ROBLOX_USER_ID = "";
+
+    // Official Roblox Badge Artworks (SVGs matching Roblox's classic badge icons)
+    const BADGE_ICONS = {
+      "Veteran": `<svg class="badge-img" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#2b4c7e" stroke="#6fa3ef" stroke-width="3"/><polygon points="32,12 38,25 52,27 42,37 44,51 32,44 20,51 22,37 12,27 26,25" fill="#ffd54f"/></svg>`,
+      "Friendship": `<svg class="badge-img" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#1e5631" stroke="#66bb6a" stroke-width="3"/><circle cx="24" cy="26" r="6" fill="#fff"/><circle cx="40" cy="26" r="6" fill="#fff"/><path d="M14 44c0-6 20-6 20 0M30 44c0-6 20-6 20 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+      "Homestead": `<svg class="badge-img" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#5d4037" stroke="#bcaaa4" stroke-width="3"/><polygon points="32,14 14,30 20,30 20,48 44,48 44,30 50,30" fill="#ffcc80"/><rect x="28" y="36" width="8" height="12" fill="#4e342e"/></svg>`,
+      "Bricksmith": `<svg class="badge-img" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#8e24aa" stroke="#ce93d8" stroke-width="3"/><rect x="16" y="24" width="32" height="20" rx="2" fill="#ff7043"/><rect x="20" y="19" width="8" height="5" fill="#ff8a65"/><rect x="36" y="19" width="8" height="5" fill="#ff8a65"/></svg>`,
+      "Combat Initiation": `<svg class="badge-img" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#b71c1c" stroke="#ef9a9a" stroke-width="3"/><path d="M20 44L44 20M40 20h4v4M44 44L20 20M24 20h-4v4" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`,
+      "Warrior": `<svg class="badge-img" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#c62828" stroke="#ffd54f" stroke-width="3"/><polygon points="32,12 37,38 32,44 27,38" fill="#eceff1"/><rect x="22" y="38" width="20" height="4" rx="2" fill="#ffd54f"/><rect x="30" y="42" width="4" height="10" fill="#8d6e63"/></svg>`,
+      "Bloxxer": `<svg class="badge-img" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#212121" stroke="#ff5252" stroke-width="3"/><circle cx="32" cy="28" r="11" fill="#fff"/><rect x="26" y="36" width="12" height="8" rx="2" fill="#fff"/><circle cx="28" cy="27" r="2.5" fill="#111"/><circle cx="36" cy="27" r="2.5" fill="#111"/></svg>`,
+      "Inviter": `<svg class="badge-img" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#0277bd" stroke="#81d4fa" stroke-width="3"/><rect x="16" y="22" width="32" height="20" rx="3" fill="#fff"/><polyline points="16,22 32,34 48,22" fill="none" stroke="#0277bd" stroke-width="3"/></svg>`,
+      "Administrator": `<svg class="badge-img" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#d32f2f" stroke="#ffcdd2" stroke-width="3"/><rect x="20" y="20" width="24" height="24" transform="rotate(12 32 32)" fill="#fff"/><rect x="28" y="28" width="8" height="8" transform="rotate(12 32 32)" fill="#d32f2f"/></svg>`,
+      "Official Model Maker": `<svg class="badge-img" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#00695c" stroke="#80cbc4" stroke-width="3"/><polygon points="32,14 48,24 48,42 32,52 16,42 16,24" fill="#4db6ac"/><polyline points="16,24 32,34 48,24" fill="none" stroke="#fff" stroke-width="2.5"/><line x1="32" y1="34" x2="32" y2="52" stroke="#fff" stroke-width="2.5"/></svg>`
     };
 
-    // Render static profile immediately (0ms delay)
-    document.getElementById("rbx-display-name").textContent = PROFILE_DATA.displayName;
-    document.getElementById("rbx-username").textContent = "@" + PROFILE_DATA.username;
-    document.getElementById("rbx-bio").textContent = PROFILE_DATA.bio;
-    document.getElementById("rbx-created").textContent = PROFILE_DATA.joinDate;
-    document.getElementById("rbx-id").textContent = PROFILE_DATA.userId;
-    document.getElementById("stat-friends").textContent = PROFILE_DATA.friends;
-    document.getElementById("stat-followers").textContent = PROFILE_DATA.followers;
-    document.getElementById("stat-following").textContent = PROFILE_DATA.following;
+    function getBadgeSvg(name) {
+      return BADGE_ICONS[name] || `<svg class="badge-img" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#2b2d31" stroke="#5865f2" stroke-width="3"/><text x="32" y="38" text-anchor="middle" fill="#fff" font-size="20" font-weight="bold">★</text></svg>`;
+    }
 
-    document.getElementById("rbx-badges").innerHTML = PROFILE_DATA.badges.map(b =>
-      '<div class="mini-card">'
-      + '<div class="mini-badge-icon">' + b.icon + '</div>'
-      + '<div class="mini-info">'
-      + '<div class="mini-title">' + b.name + '</div>'
-      + '<div class="mini-sub">' + b.desc + '</div>'
-      + '</div>'
-      + '</div>'
-    ).join("");
+    async function fetchWithTimeout(url, ms = 4500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return await res.json();
+      } catch (e) {
+        clearTimeout(timer);
+        throw e;
+      }
+    }
 
-    // Sync live Roblox avatar & username via CORS-enabled playerdb.co (no proxy needed)
-    fetch("https://playerdb.co/api/player/roblox/" + PROFILE_DATA.userId)
-      .then(r => r.ok ? r.json() : null)
-      .then(json => {
-        if (json && json.success && json.data && json.data.player) {
-          const p = json.data.player;
-          if (p.username) {
-            document.getElementById("rbx-username").textContent = "@" + p.username;
+    async function rbxGet(subdomain, path) {
+      const targetUrl = "https://" + subdomain + ".roblox.com" + path;
+      const roproxyUrl = "https://" + subdomain + ".roproxy.com" + path;
+
+      // Race roproxy and allorigins simultaneously so whichever responds first wins
+      return await Promise.any([
+        fetchWithTimeout(roproxyUrl, 4500).then(d => {
+          if (d && !d.errors) return d;
+          throw new Error("Invalid");
+        }),
+        fetchWithTimeout("https://api.allorigins.win/raw?url=" + encodeURIComponent(targetUrl), 4500).then(d => {
+          if (d && !d.errors) return d;
+          throw new Error("Invalid");
+        }),
+        fetchWithTimeout("https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(targetUrl), 4500).then(d => {
+          if (d && !d.errors) return d;
+          throw new Error("Invalid");
+        })
+      ]);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadRobloxProfile() {
+      try {
+        let userId = ROBLOX_USER_ID.trim();
+
+        // 1. Resolve ddewerse -> exact numeric User ID
+        if (!userId) {
+          const searchData = await rbxGet("users", "/v1/users/search?keyword=" + encodeURIComponent(ROBLOX_USERNAME) + "&limit=10");
+          const exactMatch = (searchData.data || []).find(u => u.name.toLowerCase() === ROBLOX_USERNAME.toLowerCase());
+          if (!exactMatch) {
+            document.getElementById("rbx-display-name").textContent = "User Not Found";
+            document.getElementById("rbx-username").textContent = "Could not find @" + ROBLOX_USERNAME;
+            return;
           }
-          if (p.avatar) {
-            document.getElementById("rbx-headshot").src = p.avatar;
-            document.getElementById("rbx-full-avatar").src = p.avatar;
+          userId = String(exactMatch.id);
+        }
+
+        document.getElementById("rbx-id").textContent = userId;
+        document.getElementById("rbx-profile-link").href = "https://www.roblox.com/users/" + userId + "/profile";
+
+        // 2. Load Avatars directly via Roblox's native image redirect endpoints (no CORS proxy needed!)
+        document.getElementById("rbx-headshot").src = "https://www.roblox.com/headshot-thumbnail/image?userId=" + userId + "&width=150&height=150&format=png";
+        document.getElementById("rbx-full-avatar").src = "https://www.roblox.com/avatar-thumbnail/image?userId=" + userId + "&width=352&height=352&format=png";
+
+        // 3. Fetch Profile Info, Social Counts, and Badges in parallel
+        const [userRes, friendsRes, followersRes, followingRes, badgesRes] = await Promise.allSettled([
+          rbxGet("users", "/v1/users/" + userId),
+          rbxGet("friends", "/v1/users/" + userId + "/friends/count"),
+          rbxGet("friends", "/v1/users/" + userId + "/followers/count"),
+          rbxGet("friends", "/v1/users/" + userId + "/followings/count"),
+          rbxGet("accountinformation", "/v1/users/" + userId + "/roblox-badges")
+        ]);
+
+        if (userRes.status === "fulfilled") {
+          const u = userRes.value;
+          document.getElementById("rbx-display-name").textContent = u.displayName || u.name;
+          document.getElementById("rbx-username").textContent = "@" + u.name;
+          document.title = (u.displayName || u.name) + " — Roblox";
+          if (u.hasVerifiedBadge) {
+            document.getElementById("rbx-verified").style.display = "inline-block";
+          }
+          document.getElementById("rbx-bio").textContent = u.description && u.description.trim()
+            ? u.description
+            : "No description provided.";
+          if (u.created) {
+            const d = new Date(u.created);
+            document.getElementById("rbx-created").textContent = d.toLocaleDateString("en-GB", {
+              day: "2-digit", month: "short", year: "numeric"
+            });
           }
         }
-      })
-      .catch(() => {});
+
+        if (friendsRes.status === "fulfilled") {
+          document.getElementById("stat-friends").textContent = friendsRes.value.count.toLocaleString();
+        }
+        if (followersRes.status === "fulfilled") {
+          document.getElementById("stat-followers").textContent = followersRes.value.count.toLocaleString();
+        }
+        if (followingRes.status === "fulfilled") {
+          document.getElementById("stat-following").textContent = followingRes.value.count.toLocaleString();
+        }
+
+        // Render Real Roblox Badges with SVG Artwork
+        const badgesEl = document.getElementById("rbx-badges");
+        if (badgesRes.status === "fulfilled" && Array.isArray(badgesRes.value) && badgesRes.value.length > 0) {
+          badgesEl.innerHTML = badgesRes.value.map(b => {
+            return '<div class="mini-card">'
+              + getBadgeSvg(b.name)
+              + '<div class="mini-info">'
+              + '<div class="mini-title">' + escapeHtml(b.name) + '</div>'
+              + '<div class="mini-sub">' + escapeHtml(b.description || "Roblox Badge") + '</div>'
+              + '</div>'
+              + '</div>';
+          }).join("");
+        } else {
+          badgesEl.innerHTML = '<div class="mini-sub">No Roblox badges found</div>';
+        }
+      } catch (err) {
+        document.getElementById("rbx-display-name").textContent = "ddewerse";
+        document.getElementById("rbx-bio").textContent = "Unable to reach Roblox APIs (disable Brave Shields if blocked).";
+      }
+    }
+
+    loadRobloxProfile();
   </script>
 </body>
 </html>
