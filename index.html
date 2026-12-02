@@ -50,11 +50,6 @@
             <div id="activities-list" class="activities-list"></div>
           </div>
         </div>
-
-        <div class="footer-sync">
-          <span id="status-label">Connecting to Lanyard...</span>
-          <span id="last-updated">Updates every 5s</span>
-        </div>
       </div>
     </div>
   </div>
@@ -180,8 +175,6 @@
         }
 
         document.getElementById("status-dot").className = "status-dot " + data.discord_status;
-        const statusNames = { online: "Online", idle: "Idle", dnd: "Do Not Disturb", offline: "Offline" };
-        document.getElementById("status-label").textContent = statusNames[data.discord_status] || "Offline";
 
         const activePlatforms = [];
         if (data.active_on_discord_desktop) activePlatforms.push("Desktop");
@@ -218,13 +211,9 @@
 
         latestActivities = data.activities || [];
         renderActivities();
-
-        const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        document.getElementById("last-updated").textContent = "Synced " + nowTime;
       } catch (err) {
         document.getElementById("display-name").textContent = "Fetch Blocked";
         document.getElementById("username").textContent = err.message;
-        document.getElementById("status-label").textContent = "Check Shields / Ad-blocker";
       }
     }
 
