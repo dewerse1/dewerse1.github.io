@@ -1,12 +1,241 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Site</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dewerse — Live Status</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+    }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: border-color 0.2s ease;
+    }
+    .card:hover {
+      border-color: #484f58;
+    }
+    .avatar-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+    }
+    .avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #21262d;
+    }
+    .status-dot {
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 3px solid #161b22;
+      background: #80848e;
+    }
+    .online { background: #23a55a; }
+    .idle { background: #f0b232; }
+    .dnd { background: #f23f43; }
+    .offline { background: #80848e; }
+
+    .album-art {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #21262d;
+      flex-shrink: 0;
+    }
+    .info {
+      overflow: hidden;
+      flex: 1;
+    }
+    .label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #8b949e;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .live-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #23a55a;
+      display: none;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.35; }
+      100% { opacity: 1; }
+    }
+    .title {
+      font-weight: 600;
+      font-size: 15px;
+      color: #e6edf3;
+      text-decoration: none;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    a.title:hover {
+      text-decoration: underline;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #8b949e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+  </style>
 </head>
 <body>
-  <h1>Hello, world!</h1>
-  <p>Hosted on GitHub Pages.</p>
+  <div class="container">
+    <!-- Discord Card -->
+    <div class="card">
+      <div class="avatar-wrap">
+        <img id="discord-avatar" class="avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Discord Avatar" />
+        <span id="discord-dot" class="status-dot"></span>
+      </div>
+      <div class="info">
+        <div class="label">Discord</div>
+        <div id="discord-name" class="title">Loading...</div>
+        <div id="discord-activity" class="subtitle">Connecting...</div>
+      </div>
+    </div>
+
+    <!-- Last.fm Card -->
+    <div class="card">
+      <img id="lastfm-art" class="album-art" src="https://lastfm.freetls.fastly.net/i/u/174s/2a96cbd8b46e442fc41c2b86b821562f.png" alt="Album Art" />
+      <div class="info">
+        <div class="label">
+          <span id="live-dot" class="live-indicator"></span>
+          <span id="lastfm-label">Last.fm</span>
+        </div>
+        <a id="lastfm-track" class="title" href="https://www.last.fm/user/dewerse" target="_blank" rel="noopener noreferrer">Loading...</a>
+        <div id="lastfm-artist" class="subtitle">Fetching scrobbles...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DISCORD_ID = "718747405616414811";
+    const LASTFM_USER = "dewerse";
+    const LASTFM_API_KEY = "2b0db9f98fe20f646680097fd93e1bf4";
+
+    async function updateDiscord() {
+      try {
+        const res = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD_ID}`);
+        const json = await res.json();
+
+        if (!json.success) {
+          document.getElementById("discord-name").textContent = "Not monitored";
+          document.getElementById("discord-activity").textContent = "Join discord.gg/lanyard first";
+          return;
+        }
+
+        const data = json.data;
+        const user = data.discord_user;
+
+        document.getElementById("discord-name").textContent = user.global_name || user.username;
+        if (user.avatar) {
+          const ext = user.avatar.startsWith("a_") ? "gif" : "png";
+          document.getElementById("discord-avatar").src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=128`;
+        }
+
+        const dot = document.getElementById("discord-dot");
+        dot.className = `status-dot ${data.discord_status}`;
+
+        const gameActivity = data.activities.find(a => a.type === 0);
+        const customStatus = data.activities.find(a => a.type === 4);
+
+        const statusMap = {
+          online: "Online",
+          idle: "Idle",
+          dnd: "Do Not Disturb",
+          offline: "Offline"
+        };
+
+        if (gameActivity) {
+          const detail = gameActivity.details ? ` — ${gameActivity.details}` : "";
+          document.getElementById("discord-activity").textContent = `Playing ${gameActivity.name}${detail}`;
+        } else if (customStatus && customStatus.state) {
+          document.getElementById("discord-activity").textContent = customStatus.state;
+        } else {
+          document.getElementById("discord-activity").textContent = statusMap[data.discord_status] || "Offline";
+        }
+      } catch (err) {
+        document.getElementById("discord-activity").textContent = "Error loading Discord status";
+      }
+    }
+
+    async function updateLastFm() {
+      try {
+        const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${LASTFM_USER}&api_key=${LASTFM_API_KEY}&format=json&limit=1`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const track = data.recenttracks.track[0];
+
+        const isPlaying = Boolean(track["@attr"] && track["@attr"].nowplaying === "true");
+        document.getElementById("lastfm-label").textContent = isPlaying ? "Now Playing" : "Last Played";
+        document.getElementById("live-dot").style.display = isPlaying ? "inline-block" : "none";
+
+        const trackEl = document.getElementById("lastfm-track");
+        trackEl.textContent = track.name;
+        trackEl.href = track.url;
+
+        document.getElementById("lastfm-artist").textContent = track.artist["#text"];
+
+        const art = track.image[2]["#text"] || "https://lastfm.freetls.fastly.net/i/u/174s/2a96cbd8b46e442fc41c2b86b821562f.png";
+        document.getElementById("lastfm-art").src = art;
+      } catch (err) {
+        document.getElementById("lastfm-track").textContent = "Error loading Last.fm";
+      }
+    }
+
+    updateDiscord();
+    updateLastFm();
+    setInterval(() => {
+      updateDiscord();
+      updateLastFm();
+    }, 15000);
+  </script>
 </body>
 </html>
