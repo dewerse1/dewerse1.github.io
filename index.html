@@ -3,63 +3,65 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>dewerse — Live Status</title>
+  <title>dew — Discord Live Status</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "gg sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #0d1117;
-      color: #e6edf3;
+      color: #f2f3f5;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
       margin: 0;
-    }
-    .container {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      width: 100%;
-      max-width: 400px;
-      padding: 20px;
-    }
-    .card {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 12px;
       padding: 16px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      transition: border-color 0.2s ease;
     }
-    .card:hover {
-      border-color: #484f58;
+    .profile-card {
+      background: #111214;
+      border: 1px solid #2b2d31;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .banner {
+      height: 84px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    }
+    .card-body {
+      padding: 0 20px 20px;
+      position: relative;
+    }
+    .avatar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: -44px;
+      margin-bottom: 12px;
     }
     .avatar-wrap {
       position: relative;
-      width: 56px;
-      height: 56px;
-      flex-shrink: 0;
+      width: 84px;
+      height: 84px;
     }
     .avatar {
       width: 100%;
       height: 100%;
       border-radius: 50%;
+      border: 6px solid #111214;
       object-fit: cover;
-      background: #21262d;
+      background: #2b2d31;
     }
     .status-dot {
       position: absolute;
-      bottom: 1px;
-      right: 1px;
-      width: 15px;
-      height: 15px;
+      bottom: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
-      border: 3px solid #161b22;
+      border: 4px solid #111214;
       background: #80848e;
     }
     .online { background: #23a55a; }
@@ -67,116 +69,79 @@
     .dnd { background: #f23f43; }
     .offline { background: #80848e; }
 
-    .album-art {
-      width: 56px;
-      height: 56px;
-      border-radius: 8px;
-      object-fit: cover;
-      background: #21262d;
-      flex-shrink: 0;
+    .platforms {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
     }
-    .info {
-      overflow: hidden;
-      flex: 1;
-    }
-    .label {
+    .badge {
       font-size: 11px;
       font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #2b2d31;
+      color: #b5bac1;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #8b949e;
-      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .inner-box {
+      background: #1e1f22;
+      border-radius: 12px;
+      padding: 14px;
       display: flex;
-      align-items: center;
-      gap: 6px;
+      flex-direction: column;
+      gap: 12px;
     }
-    .live-indicator {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #23a55a;
-      display: none;
-      animation: pulse 1.8s infinite;
+    .display-name {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
     }
-    @keyframes pulse {
-      0% { opacity: 1; }
-      50% { opacity: 0.35; }
-      100% { opacity: 1; }
-    }
-    .title {
-      font-weight: 600;
-      font-size: 15px;
-      color: #e6edf3;
-      text-decoration: none;
-      display: block;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    a.title:hover {
-      text-decoration: underline;
-    }
-    .subtitle {
-      font-size: 13px;
-      color: #8b949e;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .username {
+      font-size: 14px;
+      color: #b5bac1;
       margin-top: 2px;
     }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <!-- Discord Card -->
-    <div class="card">
-      <div class="avatar-wrap">
-        <img id="discord-avatar" class="avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Discord Avatar" />
-        <span id="discord-dot" class="status-dot"></span>
-      </div>
-      <div class="info">
-        <div class="label">Discord</div>
-        <div id="discord-name" class="title">Loading...</div>
-        <div id="discord-activity" class="subtitle">Connecting...</div>
-      </div>
-    </div>
+    .custom-status {
+      font-size: 14px;
+      color: #dbdee1;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding-top: 2px;
+    }
+    .custom-status img {
+      width: 18px;
+      height: 18px;
+    }
+    .divider {
+      height: 1px;
+      background: #2e3035;
+      border: none;
+      margin: 0;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #b5bac1;
+      margin-bottom: 6px;
+    }
+    .bio-text {
+      font-size: 14px;
+      line-height: 1.45;
+      color: #dbdee1;
+      white-space: pre-line;
+    }
 
-    <!-- Last.fm Card -->
-    <div class="card">
-      <img id="lastfm-art" class="album-art" src="https://lastfm.freetls.fastly.net/i/u/174s/2a96cbd8b46e442fc41c2b86b821562f.png" alt="Album Art" />
-      <div class="info">
-        <div class="label">
-          <span id="live-dot" class="live-indicator"></span>
-          <span id="lastfm-label">Last.fm</span>
-        </div>
-        <a id="lastfm-track" class="title" href="https://www.last.fm/user/dewerse" target="_blank" rel="noopener noreferrer">Loading...</a>
-        <div id="lastfm-artist" class="subtitle">Fetching scrobbles...</div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const DISCORD_ID = "718747405616414811";
-    const LASTFM_USER = "dewerse";
-
-    async function updateDiscord() {
-      try {
-        const res = await fetch(`https://api.lanyard.rest/v1/users/${DISCORD_ID}`);
-        const json = await res.json();
-
-        if (!json.success) {
-          document.getElementById("discord-name").textContent = "Not monitored";
-          document.getElementById("discord-activity").textContent = "Join discord.gg/lanyard first";
-          return;
-        }
-
-        const data = json.data;
-        const user = data.discord_user;
-
-        document.getElementById("discord-name").textContent = user.global_name || user.username;
-        if (user.avatar) {
-          const ext = user.avatar.startsWith("a_") ? "gif" : "png";
-          document.getElementById("discord-avatar").src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=128`;
-        }
-
-        const dot = document.getElementById("
+    /* Rich Presence Activity Cards */
+    .activities-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .activity-item {
+      display: flex;
+      align
