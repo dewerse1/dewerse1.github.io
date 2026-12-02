@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ddewerse — Roblox</title>
+  <title>dewerse — Roblox</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -27,6 +27,9 @@
     .nav-bar {
       display: flex;
       gap: 8px;
+      width: 100%;
+      max-width: 420px;
+      align-self: center;
       background: #191b1f;
       border: 1px solid #2b2d31;
       border-radius: 12px;
@@ -211,12 +214,6 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      text-decoration: none;
-      color: inherit;
-      transition: border-color 0.15s ease;
-    }
-    .mini-card:hover {
-      border-color: #ffffff;
     }
     .badge-img {
       width: 44px;
@@ -267,15 +264,15 @@
 
           <div class="rbx-stats">
             <div class="stat-item">
-              <span id="stat-friends" class="stat-num">-</span>
+              <span id="stat-friends" class="stat-num">55</span>
               <span class="stat-label">Friends</span>
             </div>
             <div class="stat-item">
-              <span id="stat-followers" class="stat-num">-</span>
+              <span id="stat-followers" class="stat-num">6,160</span>
               <span class="stat-label">Followers</span>
             </div>
             <div class="stat-item">
-              <span id="stat-following" class="stat-num">-</span>
+              <span id="stat-following" class="stat-num">3</span>
               <span class="stat-label">Following</span>
             </div>
           </div>
@@ -294,12 +291,12 @@
 
       <div class="rbx-card">
         <div class="section-title">About</div>
-        <div id="rbx-bio" class="bio-box">Fetching profile...</div>
+        <div id="rbx-bio" class="bio-box">shoutout dew gang shoutout vallu shoutout O_o shoutout all my friends</div>
 
         <div class="meta-grid">
           <div class="meta-pill">
             <div class="meta-pill-label">Join Date</div>
-            <div id="rbx-created" class="meta-pill-val">-</div>
+            <div id="rbx-created" class="meta-pill-val">17 Apr 2018</div>
           </div>
           <div class="meta-pill">
             <div class="meta-pill-label">User ID</div>
@@ -313,13 +310,14 @@
     <div class="rbx-card">
       <div class="section-title">Roblox Badges</div>
       <div id="rbx-badges" class="items-grid">
-        <div class="mini-sub">Loading badges...</div>
+        <div class="mini-sub">Syncing badges...</div>
       </div>
     </div>
   </div>
 
   <script>
     const ROBLOX_USER_ID = "576865735";
+    const CACHE_KEY = "rbx_profile_cache_v1";
 
     const BADGE_ICONS = {
       "Veteran": `<svg class="badge-img" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#2b4c7e" stroke="#6fa3ef" stroke-width="3"/><polygon points="32,12 38,25 52,27 42,37 44,51 32,44 20,51 22,37 12,27 26,25" fill="#ffd54f"/></svg>`,
@@ -338,40 +336,6 @@
       return BADGE_ICONS[name] || `<svg class="badge-img" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#2b2d31" stroke="#5865f2" stroke-width="3"/><text x="32" y="38" text-anchor="middle" fill="#fff" font-size="20" font-weight="bold">★</text></svg>`;
     }
 
-    async function fetchWithTimeout(url, ms = 5000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), ms);
-      try {
-        const res = await fetch(url, { signal: controller.signal });
-        clearTimeout(timer);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return await res.json();
-      } catch (e) {
-        clearTimeout(timer);
-        throw e;
-      }
-    }
-
-    async function rbxGet(subdomain, path) {
-      const targetUrl = "https://" + subdomain + ".roblox.com" + path;
-      const roproxyUrl = "https://" + subdomain + ".roproxy.com" + path;
-
-      return await Promise.any([
-        fetchWithTimeout(roproxyUrl, 5000).then(d => {
-          if (d && !d.errors) return d;
-          throw new Error("Invalid");
-        }),
-        fetchWithTimeout("https://api.allorigins.win/raw?url=" + encodeURIComponent(targetUrl), 5000).then(d => {
-          if (d && !d.errors) return d;
-          throw new Error("Invalid");
-        }),
-        fetchWithTimeout("https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(targetUrl), 5000).then(d => {
-          if (d && !d.errors) return d;
-          throw new Error("Invalid");
-        })
-      ]);
-    }
-
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -380,88 +344,120 @@
         .replace(/"/g, "&quot;");
     }
 
-    async function loadRobloxProfile() {
-      const userId = ROBLOX_USER_ID;
-
-      const [
-        userRes,
-        headshotRes,
-        fullAvatarRes,
-        friendsRes,
-        followersRes,
-        followingRes,
-        badgesRes
-      ] = await Promise.allSettled([
-        rbxGet("users", "/v1/users/" + userId),
-        rbxGet("thumbnails", "/v1/users/avatar-headshot?userIds=" + userId + "&size=150x150&format=Png&isCircular=true"),
-        rbxGet("thumbnails", "/v1/users/avatar?userIds=" + userId + "&size=352x352&format=Png&isCircular=false"),
-        rbxGet("friends", "/v1/users/" + userId + "/friends/count"),
-        rbxGet("friends", "/v1/users/" + userId + "/followers/count"),
-        rbxGet("friends", "/v1/users/" + userId + "/followings/count"),
-        rbxGet("accountinformation", "/v1/users/" + userId + "/roblox-badges")
-      ]);
-
-      // Profile Info
-      if (userRes.status === "fulfilled") {
-        const u = userRes.value;
-        document.getElementById("rbx-display-name").textContent = u.displayName || u.name;
-        document.getElementById("rbx-username").textContent = "@" + u.name;
-        document.title = (u.displayName || u.name) + " — Roblox";
-        if (u.hasVerifiedBadge) {
-          document.getElementById("rbx-verified").style.display = "inline-block";
-        }
-        document.getElementById("rbx-bio").textContent = u.description && u.description.trim()
-          ? u.description
-          : "No description provided.";
-        if (u.created) {
-          const d = new Date(u.created);
-          document.getElementById("rbx-created").textContent = d.toLocaleDateString("en-GB", {
-            day: "2-digit", month: "short", year: "numeric"
-          });
-        }
-      }
-
-      // Real tr.rbxcdn.com Avatar URLs from thumbnails.roblox.com
-      if (headshotRes.status === "fulfilled" && headshotRes.value.data?.[0]?.imageUrl) {
-        document.getElementById("rbx-headshot").src = headshotRes.value.data[0].imageUrl;
-      }
-      if (fullAvatarRes.status === "fulfilled" && fullAvatarRes.value.data?.[0]?.imageUrl) {
-        document.getElementById("rbx-full-avatar").src = fullAvatarRes.value.data[0].imageUrl;
-      }
-
-      // Social Counts
-      if (friendsRes.status === "fulfilled") {
-        document.getElementById("stat-friends").textContent = friendsRes.value.count.toLocaleString();
-      }
-      if (followersRes.status === "fulfilled") {
-        document.getElementById("stat-followers").textContent = followersRes.value.count.toLocaleString();
-      }
-      if (followingRes.status === "fulfilled") {
-        document.getElementById("stat-following").textContent = followingRes.value.count.toLocaleString();
-      }
-
-      // Official Roblox Badges (handles both { data: [...] } and [...] responses)
+    function renderBadges(list) {
       const badgesEl = document.getElementById("rbx-badges");
-      const badgeList = badgesRes.status === "fulfilled"
-        ? (Array.isArray(badgesRes.value) ? badgesRes.value : (badgesRes.value?.data || []))
-        : [];
-
-      if (badgeList.length > 0) {
-        badgesEl.innerHTML = badgeList.map(b => {
-          return '<div class="mini-card">'
-            + getBadgeSvg(b.name)
-            + '<div class="mini-info">'
-            + '<div class="mini-title">' + escapeHtml(b.name) + '</div>'
-            + '<div class="mini-sub">' + escapeHtml(b.description || "Roblox Badge") + '</div>'
-            + '</div>'
-            + '</div>';
-        }).join("");
+      if (Array.isArray(list) && list.length > 0) {
+        badgesEl.innerHTML = list.map(b =>
+          '<div class="mini-card">'
+          + getBadgeSvg(b.name)
+          + '<div class="mini-info">'
+          + '<div class="mini-title">' + escapeHtml(b.name) + '</div>'
+          + '<div class="mini-sub">' + escapeHtml(b.description || "Roblox Badge") + '</div>'
+          + '</div>'
+          + '</div>'
+        ).join("");
       } else {
         badgesEl.innerHTML = '<div class="mini-sub">No Roblox badges found</div>';
       }
     }
 
-    loadRobloxProfile();
+    // 1. Restore cached profile immediately (0ms)
+    let cache = {};
+    try {
+      cache = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+      if (cache.displayName) document.getElementById("rbx-display-name").textContent = cache.displayName;
+      if (cache.username) document.getElementById("rbx-username").textContent = "@" + cache.username;
+      if (cache.bio) document.getElementById("rbx-bio").textContent = cache.bio;
+      if (cache.headshot) document.getElementById("rbx-headshot").src = cache.headshot;
+      if (cache.fullAvatar) document.getElementById("rbx-full-avatar").src = cache.fullAvatar;
+      if (cache.friends != null) document.getElementById("stat-friends").textContent = Number(cache.friends).toLocaleString();
+      if (cache.followers != null) document.getElementById("stat-followers").textContent = Number(cache.followers).toLocaleString();
+      if (cache.following != null) document.getElementById("stat-following").textContent = Number(cache.following).toLocaleString();
+      if (cache.badges) renderBadges(cache.badges);
+    } catch (e) {}
+
+    function saveCache(patch) {
+      cache = Object.assign({}, cache, patch);
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (e) {}
+    }
+
+    // Fast single-proxy fetch with 2.2s timeout + single fallback
+    async function fastRbxGet(subdomain, path) {
+      const roproxyUrl = "https://" + subdomain + ".roproxy.com" + path;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2200);
+      try {
+        const res = await fetch(roproxyUrl, { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && !data.errors) return data;
+        }
+      } catch (e) {
+        clearTimeout(timer);
+      }
+
+      const fallbackUrl = "https://api.allorigins.win/raw?url=" + encodeURIComponent("https://" + subdomain + ".roblox.com" + path);
+      const res2 = await fetch(fallbackUrl);
+      if (!res2.ok) throw new Error("Failed");
+      return await res2.json();
+    }
+
+    // 2. Fire each endpoint independently and update DOM immediately on arrival
+    fastRbxGet("users", "/v1/users/" + ROBLOX_USER_ID).then(u => {
+      const displayName = u.displayName || u.name;
+      document.getElementById("rbx-display-name").textContent = displayName;
+      document.getElementById("rbx-username").textContent = "@" + u.name;
+      if (u.hasVerifiedBadge) document.getElementById("rbx-verified").style.display = "inline-block";
+      const bio = u.description && u.description.trim() ? u.description : "No description provided.";
+      document.getElementById("rbx-bio").textContent = bio;
+      saveCache({ displayName, username: u.name, bio });
+    }).catch(() => {});
+
+    fastRbxGet("thumbnails", "/v1/users/avatar-headshot?userIds=" + ROBLOX_USER_ID + "&size=150x150&format=Png&isCircular=true").then(d => {
+      const url = d?.data?.[0]?.imageUrl;
+      if (url) {
+        document.getElementById("rbx-headshot").src = url;
+        saveCache({ headshot: url });
+      }
+    }).catch(() => {});
+
+    fastRbxGet("thumbnails", "/v1/users/avatar?userIds=" + ROBLOX_USER_ID + "&size=352x352&format=Png&isCircular=false").then(d => {
+      const url = d?.data?.[0]?.imageUrl;
+      if (url) {
+        document.getElementById("rbx-full-avatar").src = url;
+        saveCache({ fullAvatar: url });
+      }
+    }).catch(() => {});
+
+    fastRbxGet("friends", "/v1/users/" + ROBLOX_USER_ID + "/friends/count").then(d => {
+      if (d?.count != null) {
+        document.getElementById("stat-friends").textContent = d.count.toLocaleString();
+        saveCache({ friends: d.count });
+      }
+    }).catch(() => {});
+
+    fastRbxGet("friends", "/v1/users/" + ROBLOX_USER_ID + "/followers/count").then(d => {
+      if (d?.count != null) {
+        document.getElementById("stat-followers").textContent = d.count.toLocaleString();
+        saveCache({ followers: d.count });
+      }
+    }).catch(() => {});
+
+    fastRbxGet("friends", "/v1/users/" + ROBLOX_USER_ID + "/followings/count").then(d => {
+      if (d?.count != null) {
+        document.getElementById("stat-following").textContent = d.count.toLocaleString();
+        saveCache({ following: d.count });
+      }
+    }).catch(() => {});
+
+    fastRbxGet("accountinformation", "/v1/users/" + ROBLOX_USER_ID + "/roblox-badges").then(d => {
+      const list = Array.isArray(d) ? d : (d?.data || []);
+      renderBadges(list);
+      saveCache({ badges: list });
+    }).catch(() => {
+      if (!cache.badges) renderBadges([]);
+    });
   </script>
 </body>
 </html>
