@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aetherforge — Arcane Incremental</title>
+  <link rel="stylesheet" href="aetherforge.css" />
+</head>
+<body>
+  <!-- Top Header & Live Modifiers -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">⚗️</span>
+      <div>
+        <h1>Aetherforge</h1>
+        <span class="version-tag" id="version-display">v1.0.0</span>
+      </div>
+    </div>
+
+    <div class="season-banner" id="season-banner" title="Active Weekly Planar Alignment">
+      <span id="season-icon">🌙</span>
+      <span id="season-name">Astral Alignment</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btn-daily" title="Claim Daily Aether Rations">🎁 Daily</button>
+      <button class="icon-btn" id="btn-tutorial" title="How to Play">❓ Guide</button>
+      <button class="icon-btn" id="btn-changelog" title="Version Changelog">📜 News</button>
+      <button class="icon-btn" id="btn-save-now" title="Save Game Now">💾 Save</button>
+    </div>
+  </header>
+
+  <!-- Active Temporary Buffs / Debuffs Bar -->
+  <div class="buff-bar" id="buff-bar" aria-live="polite"></div>
+
+  <!-- Main 2-Column Layout -->
+  <main class="game-layout">
+    <!-- Left Column: Core Reactor & Quick Summary -->
+    <section class="reactor-panel">
+      <div class="currency-readout">
+        <div class="aether-total" id="aether-display">0 Aether</div>
+        <div class="rate-row">
+          <span class="rate-pill" id="aps-display">0 / sec</span>
+          <span class="rate-pill" id="apc-display">1 / click</span>
+        </div>
+        <div class="prestige-mini" id="prestige-mini-display">
+          <span>💎 <strong id="shards-display">0</strong> Shards</span>
+          <span>🔮 <strong id="relics-display">0</strong> Essence</span>
+        </div>
+      </div>
+
+      <!-- Clickable Aether Core -->
+      <div class="core-stage">
+        <div class="core-ring outer-ring"></div>
+        <div class="core-ring inner-ring"></div>
+        <button id="aether-core" class="aether-core" aria-label="Channel Aether Core">
+          <span class="core-glyph">💠</span>
+          <span class="core-sub">CHANNEL [SPACE]</span>
+        </button>
+        <div id="particle-layer" class="particle-layer"></div>
+      </div>
+
+      <!-- Quick Prestige Progress Bar -->
+      <div class="ascension-meter">
+        <div class="meter-header">
+          <span>Next Transmutation Shard</span>
+          <span id="next-shard-pct">0%</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" id="next-shard-bar"></div>
+        </div>
+        <div class="meter-sub" id="pending-shards-text">Transmute now for +0 Shards</div>
+      </div>
+
+      <!-- Mini Prestige / Layer 2 Quick Access -->
+      <div class="quick-cards">
+        <div class="mini-stat-box">
+          <span class="mini-label">Total Generators</span>
+          <span class="mini-val" id="total-buildings-mini">0</span>
+        </div>
+        <div class="mini-stat-box">
+          <span class="mini-label">Global Multiplier</span>
+          <span class="mini-val" id="global-mult-mini">1.00x</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Tabbed Management Panels -->
+    <section class="control-panel">
+      <nav class="tab-nav" role="tablist">
+        <button class="tab-btn active" data-tab="buildings" role="tab" aria-selected="true">
+          🏭 Foundry
+        </button>
+        <button class="tab-btn" data-tab="upgrades" role="tab" aria-selected="false">
+          ⚡ Research <span class="badge" id="upgrade-badge">0</span>
+        </button>
+        <button class="tab-btn" data-tab="prestige" role="tab" aria-selected="false">
+          💎 Transmute
+        </button>
+        <button class="tab-btn" data-tab="relics" role="tab" aria-selected="false" id="tab-btn-relics">
+          🔮 Relics
+        </button>
+        <button class="tab-btn" data-tab="achievements" role="tab" aria-selected="false">
+          🏆 Feats <span class="badge" id="ach-badge">0/64</span>
+        </button>
+        <button class="tab-btn" data-tab="stats" role="tab" aria-selected="false">
+          📊 Stats
+        </button>
+        <button class="tab-btn" data-tab="settings" role="tab" aria-selected="false">
+          ⚙️ Settings
+        </button>
+      </nav>
+
+      <!-- TAB 1: BUILDINGS -->
+      <div class="tab-content active" id="tab-buildings">
+        <div class="panel-toolbar">
+          <div class="buy-mode-group" role="group" aria-label="Purchase Quantity">
+            <span class="toolbar-label">Buy:</span>
+            <button class="mode-btn active" data-mode="1">x1</button>
+            <button class="mode-btn" data-mode="10">x10</button>
+            <button class="mode-btn" data-mode="100">x100</button>
+            <button class="mode-btn" data-mode="max">Max</button>
+          </div>
+          <span class="shortcut-hint">Keys 1–9 buy generators</span>
+        </div>
+        <div class="buildings-list" id="buildings-list"></div>
+      </div>
+
+      <!-- TAB 2: UPGRADES -->
+      <div class="tab-content" id="tab-upgrades">
+        <div class="panel-toolbar">
+          <span class="toolbar-label">Available Blueprints (<span id="avail-upgrades-count">0</span>)</span>
+          <button class="action-btn small" id="btn-buy-all-upgrades">Buy All Affordable</button>
+        </div>
+        <div class="upgrades-grid" id="upgrades-list"></div>
+
+        <div class="purchased-section">
+          <h3>Completed Research (<span id="owned-upgrades-count">0</span>)</h3>
+          <div class="upgrades-grid purchased" id="owned-upgrades-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PRESTIGE (LAYER 1) -->
+      <div class="tab-content" id="tab-prestige">
+        <div class="prestige-hero">
+          <h2>Transmutation Ritual</h2>
+          <p>
+            Dissolve your current foundry and Aether to crystallize <strong>Philosopher's Shards</strong>.
+            Each Shard permanently boosts all Aether production by <strong>+5%</strong> and unlocks arcane upgrades.
+          </p>
+          <div class="prestige-calc-box">
+            <div>
+              <span class="calc-label">Current Shards</span>
+              <strong class="calc-val" id="prestige-current-shards">0</strong>
+            </div>
+            <div>
+              <span class="calc-label">Shards on Reset</span>
+              <strong class="calc-val highlight" id="prestige-gain-shards">+0</strong>
+            </div>
+            <div>
+              <span class="calc-label">New Shard Bonus</span>
+              <strong class="calc-val" id="prestige-new-bonus">+0%</strong>
+            </div>
+          </div>
+          <button class="action-btn prestige-btn" id="btn-do-prestige" disabled>
+            Perform Transmutation (Requires 1M Total Aether)
+          </button>
+        </div>
+
+        <h3 class="section-heading">Alchemical Matrix (Permanent Upgrades)</h3>
+        <div class="upgrades-grid" id="prestige-shop-list"></div>
+      </div>
+
+      <!-- TAB 4: RELICS & PLANAR ASCENSION (LAYER 2) -->
+      <div class="tab-content" id="tab-relics">
+        <div class="prestige-hero relic-hero">
+          <h2>Planar Ascension &amp; Relic Sanctum</h2>
+          <p>
+            Sacrifice your <strong>Philosopher's Shards</strong> (100+ Shards required) to distill
+            <strong>Astral Essence</strong>. Infuse Essence into ancient Relics for exponential scaling.
+          </p>
+          <div class="prestige-calc-box">
+            <div>
+              <span class="calc-label">Astral Essence</span>
+              <strong class="calc-val" id="relic-current-essence">0</strong>
+            </div>
+            <div>
+              <span class="calc-label">Essence on Ascension</span>
+              <strong class="calc-val highlight" id="relic-gain-essence">+0</strong>
+            </div>
+            <div>
+              <span class="calc-label">Ascensions</span>
+              <strong class="calc-val" id="relic-ascension-count">0</strong>
+            </div>
+          </div>
+          <button class="action-btn relic-btn" id="btn-do-ascend" disabled>
+            Ascend Plane (Requires 100 Shards)
+          </button>
+        </div>
+
+        <h3 class="section-heading">Relic Forge</h3>
+        <div class="relics-grid" id="relics-list"></div>
+      </div>
+
+      <!-- TAB 5: ACHIEVEMENTS -->
+      <div class="tab-content" id="tab-achievements">
+        <div class="panel-toolbar">
+          <span class="toolbar-label">Feats Unlocked: <strong id="ach-summary-text">0 / 64</strong></span>
+          <span class="toolbar-label">Feat Bonus: <strong id="ach-bonus-text">+0%</strong></span>
+        </div>
+        <div class="achievements-grid" id="achievements-list"></div>
+      </div>
+
+      <!-- TAB 6: STATISTICS -->
+      <div class="tab-content" id="tab-stats">
+        <div class="stats-grid" id="stats-grid"></div>
+      </div>
+
+      <!-- TAB 7: SETTINGS -->
+      <div class="tab-content" id="tab-settings">
+        <div class="settings-list">
+          <div class="setting-row">
+            <div>
+              <strong>Number Notation</strong>
+              <p>Choose how large numbers are displayed.</p>
+            </div>
+            <select id="set-notation" class="select-input">
+              <option value="standard">Standard (K, M, B, T, Qa...)</option>
+              <option value="scientific">Scientific (1.23e12)</option>
+              <option value="engineering">Engineering (12.3e9)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Color Theme</strong>
+              <p>Switch between Obsidian Foundry and Alabaster Lab.</p>
+            </div>
+            <button class="action-btn" id="set-theme-btn">Theme: Dark</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Particles &amp; Floating Numbers</strong>
+              <p>Disable if playing on a low-power device.</p>
+            </div>
+            <button class="action-btn" id="set-particles-btn">Particles: ON</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Synthesized Audio (Web Audio)</strong>
+              <p>Toggle procedural clicks, chimes, and purchase sounds.</p>
+            </div>
+            <div class="audio-controls">
+              <button class="action-btn" id="set-sound-btn">Sound: ON</button>
+              <input type="range" id="set-volume" min="0" max="1" step="0.05" value="0.35" aria-label="Volume" />
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Save Management</strong>
+              <p id="last-saved-text">Last saved: Just now</p>
+            </div>
+            <div class="save-btns">
+              <button class="action-btn" id="btn-export-save">📤 Export Save</button>
+              <button class="action-btn" id="btn-import-save">📥 Import Save</button>
+              <button class="action-btn danger" id="btn-hard-reset">⚠️ Hard Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Anomaly Spawn Layer -->
+  <div id="anomaly-layer" class="anomaly-layer"></div>
+
+  <!-- Shared Tooltip -->
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <!-- Modal Overlay (Offline Progress, Save Import/Export, Guide, Changelog, Daily) -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title">Notice</h2>
+        <button class="icon-btn" id="modal-close" aria-label="Close modal">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <script src="aetherforge.js"></script>
+</body>
+</html>
