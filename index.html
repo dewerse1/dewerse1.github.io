@@ -321,4 +321,85 @@
           + (smallUrl ? '<img class="small-img" src="' + smallUrl + '" alt="" />' : '')
           + '</div>'
           + '<div class="activity-info">'
-          + '<div class="activity-name">' + typePrefix + escapeHtml
+          + '<div class="activity-name">' + typePrefix + escapeHtml(act.name) + '</div>'
+          + (act.details ? '<div class="activity-line">' + escapeHtml(act.details) + '</div>' : '')
+          + (act.state ? '<div class="activity-line">' + escapeHtml(act.state) + '</div>' : '')
+          + (timerText ? '<div class="activity-time">' + timerText + '</div>' : '')
+          + '</div>'
+          + '</div>';
+      }).join("");
+    }
+
+    async function fetchDiscordStatus() {
+      try {
+        const res = await fetch("https://api.lanyard.rest/v1/users/" + DISCORD_ID + "?_=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        if (!json.success) throw new Error("User not in Lanyard");
+
+        const data = json.data;
+        const user = data.discord_user;
+
+        document.getElementById("display-name").textContent = user.global_name || user.username;
+        document.getElementById("username").textContent = "@" + user.username;
+
+        if (user.avatar) {
+          const ext = user.avatar.startsWith("a_") ? "gif" : "png";
+          document.getElementById("avatar").src = "https://cdn.discordapp.com/avatars/" + user.id + "/" + user.avatar + "." + ext + "?size=256";
+        }
+
+        document.getElementById("status-dot").className = "status-dot " + data.discord_status;
+        const statusNames = { online: "Online", idle: "Idle", dnd: "Do Not Disturb", offline: "Offline" };
+        document.getElementById("status-label").textContent = statusNames[data.discord_status] || "Offline";
+
+        const activePlatforms = [];
+        if (data.active_on_discord_desktop) activePlatforms.push("Desktop");
+        if (data.active_on_discord_mobile) activePlatforms.push("Mobile");
+        if (data.active_on_discord_web) activePlatforms.push("Web");
+        document.getElementById("platforms").innerHTML = activePlatforms.map(p => '<span class="badge">' + p + '</span>').join("");
+
+        const custom = data.activities.find(a => a.type === 4);
+        const customEl = document.getElementById("custom-status");
+        if (custom && (custom.state || custom.emoji)) {
+          let emojiHtml = "";
+          if (custom.emoji) {
+            if (custom.emoji.id) {
+              const ext = custom.emoji.animated ? "gif" : "png";
+              emojiHtml = '<img src="https://cdn.discordapp.com/emojis/' + custom.emoji.id + '.' + ext + '?size=48" alt="" />';
+            } else if (custom.emoji.name) {
+              emojiHtml = '<span>' + escapeHtml(custom.emoji.name) + '</span>';
+            }
+          }
+          customEl.innerHTML = emojiHtml + '<span>' + escapeHtml(custom.state || "") + '</span>';
+          customEl.style.display = "flex";
+        } else {
+          customEl.style.display = "none";
+        }
+
+        const bioContent = (data.kv && data.kv.bio) ? data.kv.bio : FALLBACK_BIO;
+        const bioSection = document.getElementById("bio-section");
+        if (bioContent.trim()) {
+          document.getElementById("bio-text").textContent = bioContent;
+          bioSection.style.display = "block";
+        } else {
+          bioSection.style.display = "none";
+        }
+
+        latestActivities = data.activities || [];
+        renderActivities();
+
+        const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        document.getElementById("last-updated").textContent = "Synced " + nowTime;
+      } catch (err) {
+        document.getElementById("display-name").textContent = "Fetch Blocked";
+        document.getElementById("username").textContent = err.message;
+        document.getElementById("status-label").textContent = "Check Shields / Ad-blocker";
+      }
+    }
+
+    fetchDiscordStatus();
+    setInterval(fetchDiscordStatus, 5000);
+    setInterval(renderActivities, 1000);
+  </script>
+</body>
+</html>
