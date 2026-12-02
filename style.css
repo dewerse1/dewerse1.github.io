@@ -4,11 +4,12 @@ body {
   background: #0d1117;
   color: #f2f3f5;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   min-height: 100vh;
   margin: 0;
-  padding: 16px;
+  padding: 24px 16px;
 }
 .stack {
   display: flex;
